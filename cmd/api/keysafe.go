@@ -13,19 +13,23 @@ import (
 )
 
 func main() {
+	// set timezone to UTC for logging
 	time.Local = time.UTC
-
+	// set up slog JSON logging
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
+	// sets up the key store
 	store.SetupKeyStore()
 
+	// configures HTTP server with handlers and allowed methods
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /keys", handlers.CreateKey)
 	mux.HandleFunc("GET /keys", handlers.ListKeys)
 	mux.HandleFunc("POST /encrypt", handlers.Encrypt)
 	mux.HandleFunc("POST /decrypt", handlers.Decrypt)
 
-	// setting specific timeouts as the defaults are zero
+	// setting specific timeouts as the defaults are zero.
+	// this helps in time-boxing operations and kills slow transactions
 	srv := http.Server{
 		Addr:              ":8080",
 		ReadHeaderTimeout: 5 * time.Second,

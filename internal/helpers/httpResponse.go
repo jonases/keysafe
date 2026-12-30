@@ -11,6 +11,7 @@ type ErrResponse struct {
 	Msg string `json:"msg"`
 }
 
+// HttpResponse standard HTTP reponse used by every handler
 func HttpResponse(ctx context.Context, w http.ResponseWriter, status int, data any, logger *slog.Logger) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)

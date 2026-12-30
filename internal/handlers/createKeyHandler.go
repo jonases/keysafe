@@ -2,12 +2,12 @@ package handlers
 
 import (
 	"context"
-	"crypto/rand"
 	"log/slog"
 	"net/http"
 	"time"
 	"uuid"
 
+	"github.com/jonases/keysafe/internal/crypto"
 	"github.com/jonases/keysafe/internal/helpers"
 	"github.com/jonases/keysafe/internal/store"
 )
@@ -17,6 +17,7 @@ type newKey struct {
 	Key   string `json:"key,omitempty"`
 }
 
+// CreateKey generates a new AES-256 Key, stores it and returns its id back
 func CreateKey(w http.ResponseWriter, r *http.Request) {
 	// ensure a slow connection gets closed. timeout should be set based on real performance data
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
@@ -25,9 +26,10 @@ func CreateKey(w http.ResponseWriter, r *http.Request) {
 	logger := slog.With("op", r.Method+" "+r.URL.Path)
 
 	// new AES-256 Key
-	key := make([]byte, 32)
-	if _, err := rand.Read(key); err != nil {
+	key, err := crypto.GenerateKey()
+	if err != nil {
 		logger.ErrorContext(ctx, "failed to generate random key", "error", err)
+		helpers.HttpResponse(ctx, w, http.StatusInternalServerError, &helpers.ErrResponse{Msg: "failed to generate random key"}, logger)
 		return
 	}
 

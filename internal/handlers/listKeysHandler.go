@@ -13,6 +13,7 @@ type ListKeysResponse struct {
 	KeyIDs []string `json:"keys,omitempty"`
 }
 
+// ListKeys returns all keys in store
 func ListKeys(w http.ResponseWriter, r *http.Request) {
 	// ensure a slow connection gets closed. timeout should be set based on real performance data
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)

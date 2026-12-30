@@ -22,6 +22,7 @@ type EncryptResponse struct {
 	Ciphertext string `json:"ciphertext"` // base64 encoded
 }
 
+// Encrypt encrypts a payload with an existing given key
 func Encrypt(w http.ResponseWriter, r *http.Request) {
 	// ensure a slow connection gets closed. timeout should be set based on real performance data
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)

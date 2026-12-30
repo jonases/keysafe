@@ -22,7 +22,5 @@ func Encrypt(key, plaintext []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	// log.Println("gcm.NonceSize()", gcm.NonceSize(), "gcm.Overhead()", gcm.Overhead())
-
 	return gcm.Seal(nil, nil, plaintext, nil), nil
 }

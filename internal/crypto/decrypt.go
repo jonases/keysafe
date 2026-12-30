@@ -5,7 +5,7 @@ import (
 	"crypto/cipher"
 )
 
-// Decrypt opens a value produced by Encrypt
+// Decrypt decrypts data with the appropriate key
 func Decrypt(key, data []byte) ([]byte, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
