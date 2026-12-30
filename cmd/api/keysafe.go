@@ -9,27 +9,15 @@ import (
 	"time"
 
 	handlers "github.com/jonases/keysafe/internal/handlers"
+	"github.com/jonases/keysafe/internal/store"
 )
-
-var KeyStore *handlers.KeyStore
 
 func main() {
 	time.Local = time.UTC
-	// log.SetFlags(log.LstdFlags | log.Lmicroseconds | log.Lshortfile)
-	// logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	// slogOpts := &slog.HandlerOptions{
-	// 	ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
-	// 		if a.Key == "time" {
-	// 			a.Value = slog.AnyValue(time.Now().UTC())
-	// 		}
-	// 		return a
-	// 	},
-	// }
 
-	// slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, slogOpts)))
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
-	handlers.SetupKeyStore()
+	store.SetupKeyStore()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /keys", handlers.CreateKey)
@@ -64,7 +52,7 @@ func main() {
 		close(idleConnsClosed)
 	}()
 
-	slog.Info("Starting Server...")
+	slog.Info("Starting KeySafe Service...")
 	if err := srv.ListenAndServe(); err != http.ErrServerClosed {
 		// Error starting or closing listener:
 		slog.Error("HTTP server ListenAndServe", "error", err)
