@@ -58,7 +58,7 @@ func Encrypt(w http.ResponseWriter, r *http.Request) {
 	ciphertext, err := crypto.Encrypt(key, plaintext)
 	if err != nil {
 		logger.ErrorContext(ctx, "failed encrypting plaintext", "error", err.Error(), "status", "failure")
-		helpers.HttpResponse(ctx, w, http.StatusBadRequest, &helpers.ErrResponse{Msg: "failed encrypting plaintext"}, logger)
+		helpers.HttpResponse(ctx, w, http.StatusInternalServerError, &helpers.ErrResponse{Msg: "failed encrypting plaintext"}, logger)
 		return
 	}
 

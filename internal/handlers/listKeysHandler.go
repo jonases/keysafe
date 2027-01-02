@@ -6,11 +6,12 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/jonases/keysafe/internal/helpers"
 	"github.com/jonases/keysafe/internal/store"
 )
 
 type ListKeysResponse struct {
-	KeyIDs []string `json:"keys,omitempty"`
+	KeyIDs []string `json:"keys"`
 }
 
 // ListKeys returns all keys in store
@@ -24,10 +25,10 @@ func ListKeys(w http.ResponseWriter, r *http.Request) {
 	keys, err := store.KeyStoreConnector.ListKeys(ctx)
 	if err != nil {
 		logger.ErrorContext(ctx, "failed to list keys", "error", err.Error(), "status", "failure")
-		httpResponse(ctx, w, http.StatusInternalServerError, &errResponse{Msg: "internal serverver error, please try again"}, logger)
+		helpers.HttpResponse(ctx, w, http.StatusInternalServerError, &helpers.ErrResponse{Msg: "internal server error, please try again"}, logger)
 		return
 	}
 
-	httpResponse(ctx, w, http.StatusOK, &ListKeysResponse{KeyIDs: keys}, logger)
+	helpers.HttpResponse(ctx, w, http.StatusOK, &ListKeysResponse{KeyIDs: keys}, logger)
 	logger.InfoContext(ctx, "listed keys successfully", "status", "success")
 }

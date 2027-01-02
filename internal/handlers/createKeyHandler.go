@@ -13,8 +13,7 @@ import (
 )
 
 type newKey struct {
-	KeyID string `json:"key_id,omitempty"`
-	Key   string `json:"key,omitempty"`
+	KeyID string `json:"key_id"`
 }
 
 // CreateKey generates a new AES-256 Key, stores it and returns its id back
@@ -28,14 +27,19 @@ func CreateKey(w http.ResponseWriter, r *http.Request) {
 	// new AES-256 Key
 	key, err := crypto.GenerateKey()
 	if err != nil {
-		logger.ErrorContext(ctx, "failed to generate random key", "error", err)
+		logger.ErrorContext(ctx, "failed to generate random key", "error", err, "status", "failure")
 		helpers.HttpResponse(ctx, w, http.StatusInternalServerError, &helpers.ErrResponse{Msg: "failed to generate random key"}, logger)
 		return
 	}
 
 	// add to store
 	id := uuid.New().String()
-	store.KeyStoreConnector.SaveKey(ctx, id, key)
+	err = store.KeyStoreConnector.SaveKey(ctx, id, key)
+	if err != nil {
+		logger.ErrorContext(ctx, "failed to save key to the key store", "error", err, "status", "failure")
+		helpers.HttpResponse(ctx, w, http.StatusInternalServerError, &helpers.ErrResponse{Msg: "internal error, please try again"}, logger)
+		return
+	}
 
 	helpers.HttpResponse(ctx, w, http.StatusOK, &newKey{KeyID: id}, logger)
 	logger.InfoContext(ctx, "created key successfully", "keyID", id, "status", "success")

@@ -39,10 +39,10 @@ func (c *KeyStoreInMemory) SaveKey(ctx context.Context, keyID string, key []byte
 func (c *KeyStoreInMemory) GetKey(ctx context.Context, keyID string) ([]byte, error) {
 
 	c.mu.RLock()
+	defer c.mu.RUnlock()
 	if key := c.keys[keyID]; key != nil {
 		return key, nil
 	}
-	c.mu.RUnlock()
 
 	return nil, errors.New("key not found")
 }
@@ -50,9 +50,8 @@ func (c *KeyStoreInMemory) GetKey(ctx context.Context, keyID string) ([]byte, er
 // ListKeys list all keys from the store
 func (c *KeyStoreInMemory) ListKeys(ctx context.Context) ([]string, error) {
 
-	var keys []string
-
 	c.mu.RLock()
+	var keys = make([]string, 0, len(c.keys))
 	for k := range c.keys {
 		keys = append(keys, k)
 	}
